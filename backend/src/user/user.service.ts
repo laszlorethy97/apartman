@@ -41,14 +41,14 @@ export class UserService {
     return await this.userRepository.save(user);
   }
 
-  public async login(loginUserDto: LoginUserDto): Promise<User>{
+  public async validateUser(loginUserDto: LoginUserDto): Promise<User>{
     const user = await this.userRepository
       .createQueryBuilder('user')
       .leftJoinAndSelect('user.roles', 'role')
       .where('user.userName = :userName', {userName: loginUserDto.userName})
       .getOne();
       if(user === null) throw new UnauthorizedException();
-      if(await !bcrypt.compare(loginUserDto.password, user.password)) throw new UnauthorizedException();
+      if(!(await bcrypt.compare(loginUserDto.password, user.password))) throw new UnauthorizedException();
       return user;
   }
 

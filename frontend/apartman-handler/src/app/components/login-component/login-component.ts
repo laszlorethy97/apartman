@@ -2,9 +2,11 @@ import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { LoginUserDto } from '../../DTO/userDto/login-user-dto';
+import { LoginResponseDto } from '../../DTO/userDto/login-response-dto';
 import { UserService } from '../../services/user-service';
 import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../auth/auth-service';
 
 @Component({
   selector: 'app-login-component',
@@ -24,6 +26,7 @@ export class LoginComponent {
   constructor(
     private readonly router: Router,
     private readonly userService: UserService,
+    private readonly authService: AuthService,
   ){}
 
   createAccount(){
@@ -33,7 +36,9 @@ export class LoginComponent {
   login(){
     const loginUserDto: LoginUserDto = this.loginForm.getRawValue();
     this.userService.login(loginUserDto).subscribe({
-      next: (res) => {
+      next: (res: LoginResponseDto) => {
+        this.authService.setToken(res.accessToken);
+        console.log(res.accessToken);
         this.router.navigate(['our-story']);
       },
       error: (err) => {
