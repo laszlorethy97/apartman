@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { CommonComponent } from './components/common-component/common-component';
 
-
 export const routes: Routes = [
     {
         path: '',
@@ -14,8 +13,6 @@ export const routes: Routes = [
             {
                 path: 'login',
                 loadComponent: () => import('./components/login-component/login-component').then((m) => m.LoginComponent),
-<<<<<<< Updated upstream
-=======
             },
             {
                 path: 'create-account',
@@ -48,7 +45,6 @@ export const routes: Routes = [
             {
                 path: 'edit-data',
                 loadComponent: () => import('./components/edit-data/edit-data').then((m) => m.EditData),
->>>>>>> Stashed changes
             }
         ]
     }
