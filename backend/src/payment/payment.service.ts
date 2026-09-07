@@ -8,6 +8,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import Stripe = require('stripe');
 import { Apartman } from 'src/apartman/entities/apartman.entity';
 import { Repository } from 'typeorm';
+import { Reservation } from 'src/reservation/entities/reservation.entity';
+import { InvoiceService } from 'src/invoice/invoice.service';
+import { CreateInvoiceDto } from 'src/invoice/dto/create-invoice.dto';
 
 @Injectable()
 export class PaymentService {
@@ -17,7 +20,8 @@ export class PaymentService {
         private configService: ConfigService,
         private readonly reservationService: ReservationService,
         @InjectRepository(Apartman)
-        private readonly apartmanRepository: Repository<Apartman>
+        private readonly apartmanRepository: Repository<Apartman>,
+        private readonly invoiceService: InvoiceService,
     ) {
         const secretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
         if (!secretKey) {
@@ -82,16 +86,31 @@ export class PaymentService {
         if (!metadata) {
         throw new BadRequestException();
         }
-
-        const dto: CreateReservationDto = {
-        startDate: new Date(metadata.startDate),
-        endDate: new Date(metadata.endDate),
-        headCount: Number(metadata.headCount),
-        couponCode: metadata.couponCode,
-        };
+        const dto: CreateReservationDto = this.createDto(
+            metadata.startDate,
+            metadata.endDate,
+            metadata.headCount,
+            metadata.couponCode
+        );
 
         const userId = Number(metadata.userId);
+        const reservation: Reservation = await this.reservationService.create(userId, dto);
+        const createInvoiceDto: CreateInvoiceDto =  {
+            amount: await this.calculatePrice(metadata.startDate, metadata.endDate),
+            userId: userId,
+            reservationId: reservation.id,
+            stripeID: sessionId
+        }
+        await this.invoiceService.create(createInvoiceDto);
+        return reservation;
+    }
 
-        return this.reservationService.create(userId, dto);
+    private createDto(start: string, end: string, headCount: string, code: string): CreateReservationDto{
+        return  {
+            startDate: new Date(start),
+            endDate: new Date(end),
+            headCount: Number(headCount),
+            couponCode: code,
+        };
     }
 }

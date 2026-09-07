@@ -17,7 +17,7 @@ export class Invoice {
     paidAt!: Date;
 
     @Column()
-    stripeID!: string
+    stripeID!: string;
 
     @OneToOne(() => Reservation, reservation => reservation.invoice)
     reservation!: Reservation;

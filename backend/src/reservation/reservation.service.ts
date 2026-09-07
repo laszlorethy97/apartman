@@ -38,11 +38,11 @@ export class ReservationService {
       });
       if(!apartman) throw new NotFoundException();
       await this.datesOverlap(createReservationDto, manager);
-      const user = await this.userRepository.findOneBy({id: userId});
+      const user = await manager.findOneBy(User, {id: userId});
       if(!user) throw new NotFoundException();
-      const reservation = this.reservationRepository.create({...createReservationDto, user, apartman});
-      await this.attachCouponToReservation(createReservationDto.couponCode, reservation);
-      return this.reservationRepository.save(reservation);
+      const reservation = manager.create(Reservation, {...createReservationDto, user, apartman});
+      await this.attachCouponToReservation(createReservationDto.couponCode, reservation, manager);
+      return manager.save(Reservation, reservation);
     });
   }
 
@@ -62,9 +62,9 @@ export class ReservationService {
     if(entity) throw new ConflictException();
   }
 
-  private async attachCouponToReservation(couponCode: string, reservation: Reservation){
+  private async attachCouponToReservation(couponCode: string, reservation: Reservation, manager: EntityManager){
     if(couponCode && couponCode!= "" ){
-      const coupon = await this.couponRepository.findOneBy({code: couponCode});
+      const coupon = await manager.findOneBy(Coupon, {code: couponCode});
       if(!coupon) throw new NotFoundException();
       reservation.coupon = coupon;
     }

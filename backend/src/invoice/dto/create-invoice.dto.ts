@@ -4,11 +4,11 @@ export class CreateInvoiceDto {
     @IsNumber()
     amount!: number;
 
-    @IsDateString()
-    issuDate!: Date;
+    @IsNumber()
+    userId!: number;
 
-    @IsDateString()
-    paidAt!: Date;
+    @IsNumber()
+    reservationId!: number;
 
     @IsString()
     stripeID!: string;
