@@ -6,7 +6,7 @@ import { ApartmanModule } from 'src/apartman/apartman.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Apartman } from 'src/apartman/entities/apartman.entity';
 import { InvoiceModule } from 'src/invoice/invoice.module';
-import { InvoiceService } from 'src/invoice/invoice.service';
+
 
 @Module({
   imports: [InvoiceModule, ReservationModule, ApartmanModule, TypeOrmModule.forFeature([Apartman])],

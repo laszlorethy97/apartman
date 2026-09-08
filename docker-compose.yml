@@ -14,7 +14,12 @@ services:
       DB_USERNAME: root
       DB_PASSWORD: secretpassword
       DB_NAME: apartmandb
+      FRONTEND_URL: http://localhost
+      JWT_KEY: ${JWT_KEY:?Set JWT_KEY in your environment}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?Set STRIPE_SECRET_KEY in your environment}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM: laszlorethy97@gmail.com
     depends_on:
       - mysql_db
 
@@ -27,6 +32,12 @@ services:
       - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+    - "1025:1025"
+    - "8025:8025"
 
 volumes:
   mysql_data:

@@ -53,8 +53,8 @@ export class PaymentService {
             headCount: String(dto.headCount),
             couponCode: dto.couponCode ?? '',
             },
-            success_url: `http://localhost:4200/booking-confirmed?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `http://localhost:4200/something-went-wrong`,
+            success_url: `${this.configService.get<string>('FRONTEND_URL', 'http://localhost:4200')}/booking-confirmed?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${this.configService.get<string>('FRONTEND_URL', 'http://localhost:4200')}/something-went-wrong`,
         });
 
         return { url: session.url };
