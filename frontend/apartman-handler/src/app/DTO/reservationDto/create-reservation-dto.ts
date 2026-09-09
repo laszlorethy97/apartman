@@ -1,6 +1,6 @@
 export interface CreateReservationDto{
-        startDate: Date;
-        endDate: Date;
+        startDate: string;
+        endDate: string;
         headCount: number;
         couponCode: string;
 }

@@ -39,8 +39,8 @@ export class BookingComponent {
     const reservation = this.reservationGroup.getRawValue();
     if(!reservation.calendar) return;
     const createReservationDto: CreateReservationDto = {
-      startDate: reservation.calendar.startDate,
-      endDate: reservation.calendar.endDate,
+      startDate: this.toDateString(reservation.calendar.startDate),
+      endDate: this.toDateString(reservation.calendar.endDate),
       headCount: Number(reservation.headCount),
       couponCode: reservation.couponCode,
     }
@@ -54,6 +54,11 @@ export class BookingComponent {
         if(err.status == 409) this.isConcurented.set(true); 
       }
     });
+  }
+
+  toDateString(d: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   }
 
   navigateOurStory(){
