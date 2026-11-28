@@ -15,6 +15,9 @@ export class Coupon {
     @Column()
     expirationDate!: Date;
 
+    @Column({default: false})
+    isUsed!: boolean;
+
     @OneToOne(() => Reservation, reservation => reservation.coupon)
     reservation!: Reservation | null;
 }

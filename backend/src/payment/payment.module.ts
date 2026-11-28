@@ -6,10 +6,11 @@ import { ApartmanModule } from 'src/apartman/apartman.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Apartman } from 'src/apartman/entities/apartman.entity';
 import { InvoiceModule } from 'src/invoice/invoice.module';
+import { Coupon } from 'src/coupon/entities/coupon.entity';
 
 
 @Module({
-  imports: [InvoiceModule, ReservationModule, ApartmanModule, TypeOrmModule.forFeature([Apartman])],
+  imports: [InvoiceModule, ReservationModule, ApartmanModule, TypeOrmModule.forFeature([Apartman, Coupon])],
   providers: [PaymentService],
   controllers: [PaymentController]
 })

@@ -61,4 +61,12 @@ export class InvoiceService {
     + `Kind regards,\n`
     + `Arnyas Apartman Team`;
   }
+
+
+  async getInvoice(sessionId: string): Promise<Invoice|null>{
+    return this.invoiceRepository.findOne({
+        where: {stripeID: sessionId},
+        relations: ['reservation']
+    });
+  }
 }

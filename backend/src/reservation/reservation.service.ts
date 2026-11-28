@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { Reservation } from './entities/reservation.entity';
 import { Coupon } from 'src/coupon/entities/coupon.entity';
@@ -65,7 +65,10 @@ export class ReservationService {
   private async attachCouponToReservation(couponCode: string, reservation: Reservation, manager: EntityManager){
     if(couponCode && couponCode!= "" ){
       const coupon = await manager.findOneBy(Coupon, {code: couponCode});
-      if(!coupon) throw new NotFoundException();
+      if(!coupon) throw new NotFoundException('coupon not found');
+      if(coupon.isUsed) throw new InternalServerErrorException('coupon is not valid');
+      coupon.isUsed = true;
+      await manager.save(Coupon, coupon)
       reservation.coupon = coupon;
     }
   }
