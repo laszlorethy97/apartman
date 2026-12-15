@@ -58,6 +58,43 @@
                 <br>more meaningful way of experiencing the Balaton region.
             </div>
        </div>
+
+       <form [formGroup]="reviewForm" (ngSubmit)="sendReview()" class="form" action="">
+            <div class="write-review-container">
+                <div class="add-star-container">
+                    @for (star of stars; track star){
+                        <button type="button" class="add-star" [class.selected]="star <= reviewForm.controls.point.value" (click)="selectRating(star)">★</button>
+                    }
+                </div>
+                <div class="input-text-container">
+                    <textarea formControlName="text" class="text-input" rows="5", maxlength=" 500" placeholder="Write your review here..."></textarea>
+                </div>
+                <div class="send-button-container">
+                    <button type="submit" class="send-button">send</button>
+                </div>
+                @if (showReviewError && reviewForm.invalid) {
+                    <p class="form-error" role="alert">Please select at least one star and enter a review before submitting.</p>
+                }
+                @if (showReviewSuccess) {
+                    <p class="form-success" role="status">Thank you! Your review has been submitted.</p>
+                }
+            </div>
+       </form>
+       <div class="review-container">
+        @for (review of reviews; track $index){
+            <div class="review-ticket">
+                <div class="star-container">
+                    @for (star of getStars(review.point); track star){
+                        <div class="star">★</div>
+                    }
+                </div>
+                <div>
+                    <p class="review-name">{{review.name}}</p>
+                    <p class="review">{{review.text}}</p>
+                </div>
+            </div>
+        }
+       </div>
        <div class="fivth-container">
             <div class="text5">
                 Prices: 20000 HUF / Night
