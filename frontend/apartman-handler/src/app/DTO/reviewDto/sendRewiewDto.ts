@@ -1,4 +1,4 @@
-export interface sendReviewDto{
+export interface SendReviewDto{
     point: number;
     text: string;
 }

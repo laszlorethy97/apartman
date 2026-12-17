@@ -81,7 +81,7 @@
             </div>
        </form>
        <div class="review-container">
-        @for (review of reviews; track $index){
+        @for (review of reviews(); track $index){
             <div class="review-ticket">
                 <div class="star-container">
                     @for (star of getStars(review.point); track star){
@@ -89,7 +89,7 @@
                     }
                 </div>
                 <div>
-                    <p class="review-name">{{review.name}}</p>
+                    <p class="review-name">{{review.userName}}</p>
                     <p class="review">{{review.text}}</p>
                 </div>
             </div>

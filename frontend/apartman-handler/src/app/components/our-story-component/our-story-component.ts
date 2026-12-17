@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { sendReviewDto } from '../../DTO/reviewDto/sendRewiewDto';
+import { SendReviewDto } from '../../DTO/reviewDto/sendRewiewDto';
+import { ReviewService } from '../../services/review-service';
+import { GetReviewDto } from '../../DTO/reviewDto/getReviewDto';
 
 @Component({
   selector: 'app-our-story-component',
@@ -15,13 +17,22 @@ export class OurStoryComponent {
   selectedRating: number = 0;
   showReviewError = false;
   showReviewSuccess = false;
+  reviews = signal<GetReviewDto[]>([]);
+  review = signal<SendReviewDto | undefined>(undefined);
 
   reviewForm= new FormGroup({
     point: new FormControl(0, {nonNullable: true, validators: [Validators.min(1)]}),
     text: new FormControl('', {nonNullable: true, validators: [Validators.required]})
   });
 
-  constructor(private readonly router: Router){}
+  constructor(
+    private readonly router: Router,
+    private readonly reviewService: ReviewService
+  ){}
+
+  ngOnInit(){
+    this.getReviews();
+  }
 
   navigateBooking(){
     this.router.navigate(['booking']);
@@ -50,11 +61,31 @@ export class OurStoryComponent {
       this.showReviewSuccess = false;
       return;
     }
-    this.showReviewError = false;
-    this.showReviewSuccess = true;
-    const review: sendReviewDto = this.reviewForm.getRawValue();
+    this.createReview(this.reviewForm.getRawValue())
   }
 
+  getReviews(){
+    this.reviewService.loadPosts().subscribe({
+      next: (reviews) =>{
+        this.reviews.set(reviews);
+      },
+      error: (err) =>{
+        console.error(err);
+      }
+    });
+  }
 
-  reviews: {text: string, point: number, name: string}[] = [{text:"annyira szuper volt asd asd asd as d das sad asd asd asd as d s asd asd asd a sd sad sda dsdsadadsa da dsa ddasdasdasdas asdasdsadsadsadasddadas ad s asd dsa ads ad  adsdasdsadas aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa asdsad sa d as d sa d sa d asd as d as d sa d sa d sad ds a da  das d  asddddddddddd adddddddddddddd sssssssssssss wwwwwwwwwwwwwwwwww fggggggggggggggggg sde  ewwer ewr we r dsf dsf  asdasddsaad ", point: 3, name: 'teszt elek'},{text:'nagyon jo volt', point: 5, name: 'Rethy lacika'}, {text:'nem teteszett', point: 2, name: 'almaspite1'}, {text:'jovunkmajd maskor is alig varom hogy ujra lassam ezt a helyet el sem hiszem, andi olyan kedves volt, es a gyerekek is , a hely is szenzaciosnak igerkezett, kerlek had foglaljak meg legyen szabad hely, ashdgh,asd asd sad asd asd sda d as ads asd ads asd  das das ad ads ads d as ads ads asd asd sda sda ds asd  asd dsa sda dsa', point: 5, name: 'Halas Beata'}]
+  createReview(dto: SendReviewDto){
+    this.reviewService.create(dto).subscribe({
+      next: () => {
+        this.showReviewSuccess = true;
+        this.showReviewError = false;
+        this.getReviews();
+        this.reviewForm.reset();
+      },
+      error: (err) => {
+        console.error(err);
+      }
+    });
+  }
 }

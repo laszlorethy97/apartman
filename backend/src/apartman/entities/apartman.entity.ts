@@ -1,6 +1,7 @@
 import { Reservation } from 'src/reservation/entities/reservation.entity';
 import { Maintenance } from 'src/maintenance/entities/maintenance.entity';
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Review } from 'src/review/entities/review.entity';
 
 
 @Entity()
@@ -25,4 +26,7 @@ export class Apartman {
 
     @OneToMany(() => Maintenance, maintance => maintance.apartman)
     maintenances!: Maintenance[];
+
+    @OneToMany(() => Review, review => review.apartman)
+    reviews!: Review[];
 }

@@ -14,16 +14,11 @@ export class BookingService {
 
 
   createCheckoutSession(dto: CreateReservationDto): Observable<{ url: string }> {
-    return this.httpClient.post<{ url: string }>(
-      '/api/payments/checkout-session',
-      dto,
-    );
+    return this.httpClient.post<{ url: string }>('/api/payments/checkout-session', dto);
   }
 
   confirmPayment(sessionId: string): Observable<ReservationResponseDto> {
-    return this.httpClient.get<ReservationResponseDto>(
-      `/api/payments/confirm?session_id=${sessionId}`,
-    );
+    return this.httpClient.get<ReservationResponseDto>(`/api/payments/confirm?session_id=${sessionId}`);
   }
 
   findAll(): Observable<GetReservationDto[]>{

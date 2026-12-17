@@ -27,9 +27,7 @@ export class PaymentService {
         private readonly invoiceService: InvoiceService,
     ) {
         const secretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
-        if (!secretKey) {
-        throw new Error('STRIPE_SECRET_KEY is not defined');
-        }
+        if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not defined');
         this.stripe = new Stripe(secretKey, { apiVersion: '2026-07-29.dahlia' });
     }
 
@@ -45,22 +43,20 @@ export class PaymentService {
         const session = await this.stripe.checkout.sessions.create({
             mode: 'payment',
             payment_method_types: ['card'],
-            line_items: [
-            {
+            line_items: [{
                 price_data: {
-                currency: 'huf',
-                product_data: { name: 'Apartman foglalás' },
-                unit_amount: stripeAmount,
+                    currency: 'huf',
+                    product_data: { name: 'Apartman foglalás' },
+                    unit_amount: stripeAmount,
                 },
                 quantity: 1,
-            },
-            ],
+            }],
             metadata: {
-            userId: String(userId),
-            startDate: dto.startDate,
-            endDate: dto.endDate,
-            headCount: String(dto.headCount),
-            couponCode: dto.couponCode ?? '',
+                userId: String(userId),
+                startDate: dto.startDate,
+                endDate: dto.endDate,
+                headCount: String(dto.headCount),
+                couponCode: dto.couponCode ?? '',
             },
             success_url: `${this.configService.get<string>('FRONTEND_URL', 'http://localhost:4200')}/booking-confirmed?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${this.configService.get<string>('FRONTEND_URL', 'http://localhost:4200')}/something-went-wrong`,
@@ -86,7 +82,7 @@ export class PaymentService {
     }
 
     private async getApartmanPrice(): Promise<number>{
-       const apartman = await this.apartmanRepository.findOneBy({id: 1});
+        const apartman = await this.apartmanRepository.findOneBy({id: 1});
         if(apartman && apartman.price) return apartman.price;
         throw new NotFoundException('apartman not found');
     }
@@ -100,16 +96,13 @@ export class PaymentService {
         }
         const invoice = await this.invoiceService.getInvoice(sessionId);
         if(invoice){
-            if(!invoice.reservation){
-                throw new InternalServerErrorException('Invoice has no reservation');
-            }
+            if(!invoice.reservation) throw new InternalServerErrorException('Invoice has no reservation');
             return invoice.reservation;
         }
 
         const metadata = session.metadata;
-        if (!metadata) {
-        throw new BadRequestException();
-        }
+        if (!metadata) throw new BadRequestException();
+        
         const dto: CreateReservationDto = this.createDto(
             metadata.startDate,
             metadata.endDate,
@@ -130,7 +123,7 @@ export class PaymentService {
     }
 
     private createDto(start: string, end: string, headCount: string, code: string): CreateReservationDto{
-        return  {
+        return {
             startDate: new Date(start),
             endDate: new Date(end),
             headCount: Number(headCount),

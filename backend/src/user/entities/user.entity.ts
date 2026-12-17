@@ -2,6 +2,7 @@ import { Entity, Column, ManyToMany, PrimaryGeneratedColumn, OneToMany, JoinTabl
 import { Role } from 'src/role/entities/role.entity'
 import { Reservation } from 'src/reservation/entities/reservation.entity';
 import { Exclude } from 'class-transformer';
+import { Review } from 'src/review/entities/review.entity';
 
 @Entity()
 export class User {
@@ -33,4 +34,7 @@ export class User {
 
     @OneToMany(() => Reservation, reservation => reservation.user)
     reservations!: Reservation[];
+
+    @OneToMany(() => Review, reviev => reviev.user)
+    reviews!: Review[];
 }
