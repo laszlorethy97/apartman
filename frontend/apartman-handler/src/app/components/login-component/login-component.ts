@@ -38,8 +38,8 @@ export class LoginComponent {
     this.userService.login(loginUserDto).subscribe({
       next: (res: LoginResponseDto) => {
         this.authService.setToken(res.accessToken);
-        console.log(res.accessToken);
-        this.router.navigate(['our-story']);
+        if(this.authService.hasRole('admin')) this.router.navigate(['/admin']);
+        else this.router.navigate(['our-story']);
       },
       error: (err) => {
         console.error(err);
