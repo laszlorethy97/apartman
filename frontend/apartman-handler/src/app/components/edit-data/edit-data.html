@@ -1,1 +1,23 @@
-<p>edit-data works!</p>
+<div class="background">
+    <div class="left-side">
+        <div class="logo"></div>
+        <div class="create-account">Edit Personal Data</div>
+    </div>
+    <div class="right-side">
+            <form class="content-container" [formGroup]="editGroup" (ngSubmit)="edit()">
+                <input formControlName="userName" class="username input" type="text" [placeholder]="'User Name ('+(user()?.userName ?? 'Not provided')+')'">
+                <input formControlName="email" class="email input" type="text" [placeholder]="'Email Address ('+(user()?.email ?? 'Not provided')+')'">
+                <input formControlName="phone" class="phone input" type="text" [placeholder]="'Phone Number ('+(user()?.phone ?? 'Not provided')+')'">
+                <input formControlName="firstname" class="first-name input" type="text" [placeholder]="'First Name ('+(user()?.firstname ?? 'Not provided')+')'">
+                <input formControlName="lastName" class="last-name input" type="text" [placeholder]="'Last Name ('+(user()?.lastName ?? 'Not provided')+')'">
+                <button type="submit" class="button">Edit Personal Data</button>
+                @if (conflicted()){
+                    <p class="error">This username or email address is already in use.</p>
+                }
+                @if (succes()){
+                    <p class="success">Profile updated successfully.</p>
+                }
+            </form>
+    </div>
+</div>
+

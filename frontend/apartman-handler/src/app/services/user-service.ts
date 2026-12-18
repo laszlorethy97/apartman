@@ -5,6 +5,7 @@ import { LoginUserDto } from '../DTO/userDto/login-user-dto';
 import { LoginResponseDto } from '../DTO/userDto/login-response-dto';
 import { UserResponseDto } from '../DTO/userDto/user-response-dto';
 import { Observable } from 'rxjs';
+import { EditUserDto } from '../DTO/userDto/edit-user-dto';
 
 
 @Injectable({
@@ -21,5 +22,13 @@ export class UserService {
 
   public login(loginUserDto: LoginUserDto): Observable<LoginResponseDto>{
     return this.httpClient.post<LoginResponseDto>('/api/auth/login', loginUserDto);
+  }
+
+  public edit(dto: EditUserDto){
+    return this.httpClient.patch('/api/user/update', dto);
+  }
+
+  public getUser(): Observable<EditUserDto>{
+    return this.httpClient.get<EditUserDto>('/api/user/show/data');
   }
 }

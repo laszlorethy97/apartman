@@ -1,4 +1,4 @@
-import { Controller, Request, Post, Body, Patch, UseGuards } from '@nestjs/common';
+import { Controller, Request, Post, Body, Patch, Get, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -18,4 +18,11 @@ export class UserController {
   public async update(@Request() req: any, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(req.user.id, updateUserDto);
   }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('show/data')
+  public async showData(@Request() req: any): Promise<UpdateUserDto>{
+    return await this.userService.getUserById(req.user.id);
+  }
+
 }

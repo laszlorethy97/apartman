@@ -47,4 +47,21 @@ export class BookingConfirmedComponent implements OnInit {
   private navigateToError(): void {
     this.router.navigate(['/something-went-wrong']);
   }
+
+
+  navigateOurStory(){
+    this.router.navigate(['our-story']);
+  }
+
+  navigateBooking(){
+    this.router.navigate(['booking']);
+  }
+
+  navigateAIChat(){
+    this.router.navigate(['chat']);
+  }
+
+  navigateEditData(){
+    this.router.navigate(['edit-data']);
+  }
 }

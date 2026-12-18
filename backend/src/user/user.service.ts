@@ -3,7 +3,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
 import { Role } from 'src/role/entities/role.entity';
 import { InternalServerErrorException } from '@nestjs/common';
 import { LoginUserDto } from './dto/login-user-dto';
@@ -52,10 +52,34 @@ export class UserService {
       return user;
   }
 
+  public async IsExist(id: number, updateUserDto: UpdateUserDto): Promise<boolean> {
+    return await this.userRepository
+    .createQueryBuilder('user')
+    .where( new Brackets((qb) => {
+      qb.where('user.userName = :userName', {userName: updateUserDto.userName})
+      .orWhere('user.email = :email', {email: updateUserDto.email})
+    }))
+    .andWhere('user.id != :id', {id: id})
+    .getExists();
+  }
+
   public async update(id: number, updateUserDto: UpdateUserDto){
-    if(updateUserDto.password) updateUserDto.password = await this.createPasswordHash(updateUserDto.password);
-    const user = await this.userRepository.update(id, updateUserDto);
-    if(user.affected === 0) throw  new NotFoundException();
+    const existingUser = await this.userRepository.findOneBy({ id });
+    if (!existingUser) throw new NotFoundException();
+    if(await this.IsExist(id, updateUserDto)) throw new ConflictException('this Email or name alredy exist');
+    await this.userRepository.update(id, updateUserDto);
     return this.userRepository.findOneByOrFail({id});
+  }
+
+  public async getUserById(id: number): Promise<UpdateUserDto>{
+    const user = await this.userRepository.findOneBy({ id });
+    if(!user) throw new NotFoundException('user not found');
+    return {
+      userName: user.userName,
+      phone: user.phone,
+      firstname: user.firstname,
+      lastName: user.lastName,
+      email: user.email
+    }
   }
 }
